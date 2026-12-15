@@ -63,7 +63,7 @@ type EspnSummary = {
       competitors: {
         homeAway: "home" | "away";
         score?: string;
-        team: { id: string; displayName: string; logos?: { href: string }[] };
+        team: { id: string; displayName: string; color?: string; logos?: { href: string }[] };
       }[];
       details?: EspnDetail[];
     }[];
@@ -74,8 +74,9 @@ type EspnSummary = {
     roster: {
       jersey?: string;
       captain?: boolean;
-      athlete: { displayName: string };
+      athlete: { id: string; displayName: string };
       position?: { abbreviation?: string };
+      stats?: { name: string; value: number }[];
     }[];
   }[];
   boxscore?: {
@@ -125,6 +126,7 @@ export function toMatchDetail(data: EspnSummary, eventId: string): MatchDetail {
     id: c.team.id,
     name: c.team.displayName,
     logo: c.team.logos?.[0]?.href ?? null,
+    color: c.team.color ? `#${c.team.color}` : null,
     score: state === "pre" || c.score === undefined || c.score === "" ? null : Number(c.score),
   });
   const home = toTeam(homeC);
@@ -170,6 +172,8 @@ export function toMatchDetail(data: EspnSummary, eventId: string): MatchDetail {
     const roster = data.rosters?.find((r) => r.homeAway === side)?.roster ?? [];
     const players: Player[] = roster
       .map((p) => ({
+        id: p.athlete.id,
+        stats: Object.fromEntries((p.stats ?? []).filter((s) => s.value).map((s) => [s.name, s.value])),
         jersey: Number(p.jersey),
         name: p.athlete.displayName,
         position: p.position?.abbreviation ?? "",

@@ -13,6 +13,18 @@
   --color-paper: #f5f3ee;
 }
 
+/* panneau latéral des stats joueur : glisse depuis la droite */
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+dialog.drawer[open] {
+  animation: drawer-in 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer[open] { animation: none; }
+}
+
 body {
   background-color: var(--color-paper);
   color: var(--color-navy);

@@ -19,12 +19,14 @@ export type TimelineEvent = {
 };
 
 export type Player = {
+  id: string;
   jersey: number;
   name: string;
   position: string; // abréviation ESPN : FB, W, C, FH, SH, P, H, L, FL, N8, R
   captain: boolean;
   on?: string; // minute d'entrée (remplaçants)
   off?: string; // minute de sortie
+  stats: Record<string, number>; // stats du match, seulement les valeurs non nulles (clés ESPN)
 };
 
 export type Lineup = { starters: Player[]; bench: Player[] };
@@ -41,6 +43,7 @@ export type MatchTeam = {
   id: string;
   name: string;
   logo: string | null;
+  color: string | null; // couleur du club en hexadécimal (#RRGGBB), si la source la fournit
   score: number | null;
 };
 

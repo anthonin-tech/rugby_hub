@@ -88,7 +88,7 @@ async function MatchContent({
           <div className="bg-white">
             <div className="mx-auto max-w-[1080px] px-4 py-10 lg:py-14">
               {tab === "temps-forts" && <MatchTimeline match={match} />}
-              {tab === "compositions" && <MatchLineups match={match} />}
+              {tab === "compositions" && <MatchLineups match={match} leagueName={league.name} />}
               {tab === "stats" && <MatchStats match={match} />}
             </div>
           </div>
