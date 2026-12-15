@@ -1,0 +1,128 @@
+import { cacheLife } from "next/cache";
+import type { MatchSummary } from "./types";
+
+// API-Sports (rugby) : sert la Pro D2, absente d'ESPN. Plan gratuit : 100 requêtes par jour,
+// donc on récupère la saison entière en UNE requête et on la met en cache.
+// La clé reste côté serveur (APISPORT_KEY dans .env, jamais exposée au navigateur).
+const BASE = "https://v1.rugby.api-sports.io";
+const SEASON = 2023; // saison 2023-2024 chez API-Sports
+
+type ApiGame = {
+  id: number;
+  date: string;
+  week: string | null;
+  status: { short: string };
+  teams: { home: { id: number; name: string; logo: string }; away: { id: number; name: string; logo: string } };
+  scores: { home: number | null; away: number | null };
+  periods: { first: { home: number | null; away: number | null } };
+};
+
+type Game = {
+  summary: MatchSummary;
+  halfTime: { home: number; away: number } | null;
+  teamIds: { home: string; away: string };
+};
+
+const ROUNDS: Record<string, string> = {
+  // en Top 14 comme en Pro D2, ce sont les barrages (3e–6e / 4e–5e)
+  "Quarter-finals": "Barrages",
+  "Semi-finals": "Demi-finales",
+  Final: "Finale",
+};
+
+const roundLabel = (week: string | null) =>
+  !week ? null : /^\d+$/.test(week) ? `Journée ${week}` : (ROUNDS[week] ?? week);
+
+function stateOf(short: string): MatchSummary["state"] {
+  if (["NS", "PST", "CANC", "ABD", "SUSP"].includes(short)) return "pre"; // pas (ou plus) joué
+  if (["FT", "AET", "AWD", "WO"].includes(short)) return "post";
+  return "in"; // 1H, HT, 2H, ET…
+}
+
+function toGame(g: ApiGame): Game {
+  const hs = g.scores.home;
+  const as = g.scores.away;
+  const state = stateOf(g.status.short);
+  const played = state !== "pre" && hs !== null && as !== null;
+  const first = g.periods.first;
+
+  return {
+    summary: {
+      id: String(g.id),
+      date: g.date,
+      state,
+      detail: g.status.short,
+      venue: "", // non fourni par cette API
+      round: roundLabel(g.week),
+      home: { name: g.teams.home.name, logo: g.teams.home.logo || null, score: played ? hs : null, winner: played && hs > as },
+      away: { name: g.teams.away.name, logo: g.teams.away.logo || null, score: played ? as : null, winner: played && as > hs },
+    },
+    halfTime: first.home !== null && first.away !== null ? { home: first.home, away: first.away } : null,
+    teamIds: { home: String(g.teams.home.id), away: String(g.teams.away.id) },
+  };
+}
+
+// Tous les matchs de la saison : une seule requête, mise en cache.
+async function getSeasonGames(leagueId: string): Promise<Game[]> {
+  "use cache";
+  cacheLife("days");
+  const key = process.env.APISPORT_KEY;
+  if (!key) throw new Error("APISPORT_KEY manquante dans .env");
+
+  const res = await fetch(`${BASE}/games?league=${leagueId}&season=${SEASON}`, {
+    headers: { "x-apisports-key": key },
+  });
+  if (!res.ok) throw new Error(`API-Sports ${res.status}`);
+
+  // L'API répond 200 même en cas d'erreur (quota, clé…) : le détail est dans `errors`.
+  const data = (await res.json()) as { errors?: unknown; response?: ApiGame[] };
+  const errors = data.errors;
+  const hasErrors = Array.isArray(errors) ? errors.length > 0 : !!errors && Object.keys(errors).length > 0;
+  if (hasErrors) throw new Error(`API-Sports : ${JSON.stringify(errors)}`);
+
+  return (data.response ?? []).map(toGame);
+}
+
+// --- Journée d'un match venu d'une autre source (ex. Top 14 côté ESPN) -----------------------
+// Les noms de clubs diffèrent entre les deux API (« Pau » / « Section Paloise »), donc on
+// rapproche par la DATE : un jour de match appartient à une seule journée. Vérifié sur la saison
+// 2023-2024 du Top 14 : 184 matchs sur 185 ont une journée unique ce jour-là. Si deux journées
+// tombent le même jour (barrages + match d'accession), on départage avec le score.
+function roundFor(games: Game[], date: string, home: number | null, away: number | null): string | null {
+  const day = date.slice(0, 10);
+  const sameDay = games.filter((g) => g.summary.date.slice(0, 10) === day);
+  const rounds = new Set(sameDay.map((g) => g.summary.round));
+  if (rounds.size === 1) return [...rounds][0];
+
+  if (rounds.size > 1 && home !== null && away !== null) {
+    const same = new Set(
+      sameDay.filter((g) => g.summary.home.score === home && g.summary.away.score === away).map((g) => g.summary.round),
+    );
+    if (same.size === 1) return [...same][0];
+  }
+  return null; // incertain : mieux vaut ne rien afficher qu'une mauvaise journée
+}
+
+export async function addApiSportsRounds(leagueId: string, matches: MatchSummary[]): Promise<MatchSummary[]> {
+  const games = await getSeasonGames(leagueId);
+  return matches.map((m) => ({ ...m, round: roundFor(games, m.date, m.home.score, m.away.score) }));
+}
+
+export async function getApiSportsRound(
+  leagueId: string, date: string, home: number | null, away: number | null,
+): Promise<string | null> {
+  return roundFor(await getSeasonGames(leagueId), date, home, away);
+}
+
+export async function getApiSportsDays(leagueId: string): Promise<string[]> {
+  const games = await getSeasonGames(leagueId);
+  return [...new Set(games.map((g) => g.summary.date.slice(0, 10)))].sort();
+}
+
+export async function getApiSportsMatches(leagueId: string, day: string): Promise<MatchSummary[]> {
+  const games = await getSeasonGames(leagueId);
+  return games
+    .filter((g) => g.summary.date.slice(0, 10) === day)
+    .map((g) => g.summary)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
