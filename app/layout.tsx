@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Barlow_Condensed, DM_Sans } from "next/font/google";
 import Navbar from "@/components/Navbar";
@@ -19,7 +20,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${dmSans.variable} ${barlow.variable}`}>
       <body className="min-h-screen antialiased">
-        <Navbar />
+        {/* Suspense : la navbar lit l'URL courante, connue seulement à la requête sur les routes dynamiques */}
+        <Suspense fallback={<header className="h-[75px] bg-navy" />}>
+          <Navbar />
+        </Suspense>
         <main>{children}</main>
       </body>
     </html>

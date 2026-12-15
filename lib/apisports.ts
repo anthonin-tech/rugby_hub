@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { MatchSummary } from "./types";
+import type { MatchDetail, MatchSummary } from "./types";
 
 // API-Sports (rugby) : sert la Pro D2, absente d'ESPN. Plan gratuit : 100 requêtes par jour,
 // donc on récupère la saison entière en UNE requête et on la met en cache.
@@ -125,4 +125,28 @@ export async function getApiSportsMatches(leagueId: string, day: string): Promis
     .filter((g) => g.summary.date.slice(0, 10) === day)
     .map((g) => g.summary)
     .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// Pas de temps forts, compositions ni stats dans cette API : seulement l'en-tête du match.
+export async function getApiSportsDetail(leagueId: string, matchId: string): Promise<MatchDetail | null> {
+  const games = await getSeasonGames(leagueId);
+  const g = games.find((x) => x.summary.id === matchId);
+  if (!g) return null;
+  const s = g.summary;
+  const empty = { starters: [], bench: [] };
+
+  return {
+    id: s.id,
+    date: s.date,
+    state: s.state,
+    venue: s.venue,
+    round: s.round,
+    hasDetails: false,
+    home: { id: g.teamIds.home, name: s.home.name, logo: s.home.logo, score: s.home.score },
+    away: { id: g.teamIds.away, name: s.away.name, logo: s.away.logo, score: s.away.score },
+    halfTime: s.state === "pre" ? null : g.halfTime,
+    events: [],
+    lineups: { home: empty, away: empty },
+    stats: [],
+  };
 }

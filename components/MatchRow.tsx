@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { MatchSummary, TeamScore } from "@/lib/types";
 
 const LABEL = { pre: "À venir", in: "En cours", post: "Terminé" } as const;
@@ -29,14 +30,14 @@ function Team({ team, side }: { team: TeamScore; side: "home" | "away" }) {
   );
 }
 
-export default function MatchRow({ m }: { m: MatchSummary }) {
+export default function MatchRow({ m, leagueId }: { m: MatchSummary; leagueId: string }) {
   const started = m.home.score !== null && m.away.score !== null;
   const kickoff = new Date(m.date).toLocaleTimeString("fr-FR", {
     hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris",
   });
 
   return (
-    <li className="border border-navy/10 bg-white p-4">
+    <li className="relative border border-navy/10 bg-white p-4 focus-within:outline-2 focus-within:outline-pitch hover:border-navy/30">
       <p className="mb-3 flex items-center justify-between text-[10px] font-bold tracking-wider uppercase">
         <span className={m.state === "in" ? "text-try" : "text-navy/50"}>{LABEL[m.state]}</span>
         {m.round ? (
@@ -55,7 +56,13 @@ export default function MatchRow({ m }: { m: MatchSummary }) {
         <Team team={m.away} side="away" />
       </div>
 
-      {m.venue && <p className="mt-3 text-center text-xs text-navy/50">{m.venue}</p>}
+      <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-navy/50">
+        {m.venue && <span>{m.venue}</span>}
+        {/* lien étendu : toute la carte est cliquable */}
+        <Link href={`/scores/${leagueId}/${m.id}`} className="font-bold text-pitch after:absolute after:inset-0 focus:outline-none">
+          Voir le match ›<span className="sr-only"> : {m.home.name} contre {m.away.name}</span>
+        </Link>
+      </p>
     </li>
   );
 }

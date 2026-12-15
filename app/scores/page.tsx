@@ -117,7 +117,7 @@ async function ScoresContent({ searchParams }: { searchParams: PageProps<"/score
       ) : matches.length === 0 ? (
         <p className="text-navy/60">Aucun match ce jour-là.</p>
       ) : (
-        <ul className="space-y-3">{matches.map((m) => <MatchRow key={m.id} m={m} />)}</ul>
+        <ul className="space-y-3">{matches.map((m) => <MatchRow key={m.id} m={m} leagueId={league.id} />)}</ul>
       )}
     </>
   );
