@@ -1,5 +1,13 @@
 # AI_LOG
 
+IA utilisée : Claude (Claude Code, extension VS Code).
+
+| Entrées | Situation |
+| --- | --- |
+| 1 et 2 | Complètes, spécification rédigée avant le prompt |
+| 3 | Complète, spécification validée avant le code |
+| 4 à 7 | Fonctionnalités générées **sans spécification préalable** : entrées reconstituées le 17/12/2026 à partir de l’historique de la conversation, pour garder la trace de ces usages |
+
 ## Entrée 1 — Page « Mon XV »
 
 ### 1. Spécification (rédigée avant le prompt)
@@ -145,4 +153,222 @@ Puis (les 8 articles en plus n’étaient pas dans la spécification, écrite po
   - Images chargées et aucun défilement horizontal à 320, 390, 768, 1280 et 1920px (accueil), et à 390px (les 12 pages article).
   - Ordre de tabulation logique sur l'accueil : navigation, crédits de la photo, filtres, articles.
   - Aucune erreur JavaScript ; `tsc` et `eslint` sans erreur sur les fichiers modifiés.
-le
+
+## Entrée 3 — Historique des confrontations sur la page d’un match
+
+### 1. Spécification (rédigée avant le prompt)
+
+> Brouillon proposé par Claude le 17/12/2026, validé sans changement par l’utilisateur avant tout code.
+
+- **Objectif** : sur la page d’un match de Top 14 ou de Pro D2, afficher les 5 dernières confrontations jouées entre les deux clubs avant ce match (endpoint `games/h2h` d’API-Sports).
+- **Comportement responsive** (mobile d’abord) :
+  - Petit écran (< 640px) : une carte par match, la date au-dessus et le score en dessous.
+  - Moyen écran (640px à 1023px) : une ligne par match (date, équipes, score).
+  - Grand écran (≥ 1024px) : la même liste, avec à côté un bilan (victoires de chaque club et nuls).
+  - Justification des seuils : à partir de 640px, une ligne complète tient ; à 1024px, il reste la place pour le bilan.
+- **Contraintes** (accessibilité, performance, sémantique, typage) :
+  - Accessibilité : le vainqueur est signalé autrement que par la couleur seule.
+  - Performance : appel côté serveur, mis en cache un jour (quota de 100 requêtes par jour).
+  - Sémantique : une section titrée, les matchs dans une liste.
+  - Typage : réponse de l’API typée, sans `any`.
+- **Critères d’acceptation** (cochés après vérification par Claude) :
+  - [x] 5 matchs au plus, aucun postérieur au match affiché.
+  - [x] Un message s’il n’y a aucune confrontation ou si l’appel échoue.
+  - [x] Aucun défilement horizontal à 320px.
+  - [x] `npm run build` sans erreur.
+
+### 2. Prompt
+
+> oui code l'historique des confrontations
+
+### 3. Analyse du résultat
+
+> Rempli par Claude à partir de ce qui a été généré ; à relire et compléter.
+
+| Élément proposé | Décision | Justification |
+| --- | --- | --- |
+| Appel de `games/h2h` avec les deux identifiants triés | Conservé | Même entrée de cache dans les deux sens, ce qui économise le quota |
+| Réponse de `games/h2h` affichée telle quelle | Rejeté | Elle contient toutes les saisons, y compris des matchs à venir ; seuls les matchs joués avant le jour du match affiché sont gardés |
+| Retrouver les clubs d’un match ESPN par leur nom | Rejeté | Les noms diffèrent entre les deux API ; même jour et même score, soit 185 matchs de Top 14 retrouvés sur 185 |
+| Noms des clubs d’API-Sports dans la liste | Corrigé | Remplacés par ceux de l’en-tête de la page, pour ne pas avoir deux noms pour un même club |
+| `Suspense` autour de la section | Conservé | La page du match s’affiche sans attendre l’historique |
+| Vainqueur en gras, annoncé aux lecteurs d’écran | Conservé | La couleur n’est pas le seul repère |
+| Bilan visible à partir de 1024px seulement | Conservé | Conforme à la spécification ; l’information n’est pas affichée sur mobile |
+| Section sur toutes les compétitions | Rejeté | Seuls le Top 14 et la Pro D2 sont couverts ; la section est absente ailleurs |
+
+### 4. Vérification
+
+- [x] Testé à 320px, 768px, 1280px (fait par moi, sans problème constaté)
+- [x] Testé au clavier (fait par moi, sans problème constaté)
+- [x] Testé avec agrandissement à 200 % (fait par moi, sans problème constaté)
+- [x] `npm run build` sans erreur
+- Autres (contrôles automatiques de Claude, qui ne remplacent pas les tests ci-dessus) :
+  - Aucun défilement horizontal à 320, 768 et 1280px sur quatre pages de match ; aucune erreur JavaScript.
+  - 5 matchs au plus, tous antérieurs au match affiché ; section absente sur un match du Six Nations.
+  - Message d’erreur vérifié avec une clé invalide : le reste de la page s’affiche.
+  - Message « aucune confrontation » vérifié avec une modification temporaire du code, retirée ensuite.
+  - `tsc` et `npm run lint` sans erreur.
+
+## Entrée 4 — Page d’accueil et pages article
+
+### 1. Spécification
+
+> **Non rédigée avant le prompt.** Aucune spécification n’a été écrite ou validée pour ce travail, et aucune n’est reconstituée après coup.
+> Contexte (écrit après coup) : page d’accueil d’après une maquette Figma Make (navigation, bannière, actualités filtrables), puis une page par article.
+
+### 2. Prompt
+
+> https://www.figma.com/make/ntkkHgNBdSMy2hSoFuR2n9/Cr%C3%A9er-Rugby-Hub?p=f&t=fr3ZQoxFeECFcj4Z-0 comment faire cette page d'acceuil
+
+Puis, avec une capture de la maquette :
+
+> je vous juste savoir comment faire, ne le fais pas
+
+> montre moi le code
+
+> applique ces fichiers dans le projet sans commentaire
+
+> créer les pages d'actualité, je veux que tu te bases sur du classique avec le titre en premier l'image en dessous et ensuite l'actualité et à la fin de la page on peut revenir à la paga principale
+
+### 3. Analyse du résultat
+
+| Élément proposé | Décision | Justification |
+| --- | --- | --- |
+| Couleurs et polices déclarées avec `@theme` dans `globals.css`, polices via `next/font` | Conservé | Syntaxe de Tailwind 4, sans `tailwind.config.js` ; polices servies par le site |
+| Page de départ « Météo » et import `@/lib/cities` inexistant dans la navbar | Rejeté | Restes d’un autre sujet ; l’import empêchait la navbar de fonctionner |
+| Bannière avec `public/hero.jpg` | Corrigé | Le fichier n’existait pas : seul le fond bleu s’affichait (voir entrée 2) |
+| Route dynamique `/actualite/[slug]` avec page 404 pour un slug inconnu | Conservé | Une seule page pour tous les articles ; adresse lisible |
+| Ordre titre, image, texte, lien de retour | Conservé | Ordre demandé, qui est aussi l’ordre de lecture |
+| Dégradé avec un numéro à la place des images d’article | Corrigé | Remplacé par des photos sous licence libre (voir entrée 2) |
+
+### 4. Vérification
+
+- [x] Testé à 320px, 768px, 1280px (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé au clavier (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé avec agrandissement à 200 % (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] `npm run build` sans erreur (projet complet, le 17/12/2026)
+- Autres :
+  - Le code appliqué n’avait pas été compilé au moment de la génération ; le build a été vérifié ensuite.
+
+## Entrée 5 — Page « Scores »
+
+### 1. Spécification
+
+> **Non rédigée avant le prompt.** Aucune spécification n’a été écrite ou validée pour ce travail, et aucune n’est reconstituée après coup.
+> Contexte (écrit après coup) : scores par compétition et par jour de match, à partir des API du projet (ESPN puis API-Sports).
+
+### 2. Prompt
+
+> je voulais dire la page score
+
+> pour les données utilise les api du projets
+
+> applique ces fichiers
+
+> pour les dates on peut choisir que des dates de matchs, ajoute les logos aussi pour chaque club
+
+> j'ai une autre api qui me permet d'avoir les scores de pro D2, je crois que c'est api sport
+
+> oui ajoute la journée du Top 14 et aussi quand on change la date sa recharge automatiquement le resultat au lieu d'appuyer sur afficher
+
+> enlève le faite qu'on puisse changer les saisons, corriges dans scores ce n'est pas les bons logos pour perpignan et bayonne
+
+### 3. Analyse du résultat
+
+| Élément proposé | Décision | Justification |
+| --- | --- | --- |
+| Matchs de démonstration inventés | Rejeté | Le projet exige des données réelles ; remplacés par l’API ESPN |
+| Demander une plage de dates à ESPN | Corrigé | L’API renvoie une erreur ; les jours de match sont lus mois par mois, en parallèle |
+| Liste limitée aux jours de match, choix sans bouton « Afficher » | Conservé | Évite les jours vides ; repli sans JavaScript prévu |
+| Pro D2 via ESPN | Rejeté | Absente d’ESPN ; prise sur API-Sports, avec la clé lue côté serveur |
+| Erreurs d’API-Sports détectées par le seul code HTTP | Corrigé | L’API répond 200 même en cas d’erreur ; le champ `errors` est vérifié |
+| Journée du Top 14 rapprochée par les noms de clubs | Corrigé | Les noms diffèrent entre les deux API ; rapprochement par la date, puis par le score |
+| `"use cache"` et `cacheLife("days")` | Conservé | Saison terminée et quota de 100 requêtes par jour |
+| Logos de Perpignan et Bayonne fournis par ESPN | Corrigé | Drapeau des États-Unis et logo absent ; remplacés par ceux d’API-Sports |
+| Réponse ESPN typée `any[]` dans le code existant, conservé à la génération | Corrigé | `npm run lint` échouait ; typée avec `EspnEvent` et `EspnSummary` |
+
+### 4. Vérification
+
+- [x] Testé à 320px, 768px, 1280px (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé au clavier (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé avec agrandissement à 200 % (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] `npm run build` sans erreur (projet complet, le 17/12/2026)
+- Autres :
+  - Appels réels aux deux API : liste, jours, finale, compétition ou date invalide.
+  - `npm run lint` sans erreur après la correction du type.
+
+## Entrée 6 — Détail d’un match et statistiques d’un joueur
+
+### 1. Spécification
+
+> **Non rédigée avant le prompt.** Aucune spécification n’a été écrite ou validée pour ce travail, et aucune n’est reconstituée après coup.
+> Contexte (écrit après coup) : page d’un match (temps forts, compositions, statistiques d’équipe), maillots aux couleurs des clubs et fiche d’un joueur au clic.
+
+### 2. Prompt
+
+> pour les scores; les championnat, il manque la prod D2 et on doit pouvoir cliquer sur chaque équipe pour voir les équipes avec la compositons, les stats, les temps forts
+
+> à la place des cercle pour les numéros des joueurs mets un maillot à la couleur du club, par exmple ubb en rouge bordeaux
+
+> ajoute le fait qu'on puisse cliquer sur le joueur pour voir ces stats
+
+Puis, avec une capture de la maquette :
+
+> comme ca
+
+### 3. Analyse du résultat
+
+| Élément proposé | Décision | Justification |
+| --- | --- | --- |
+| Trois onglets sous forme de liens (`?onglet=`) | Conservé | Fonctionnent sans état côté client et l’adresse peut être partagée |
+| Titulaires repérés par l’indicateur d’ESPN | Corrigé | Indicateur vide ; les numéros 1 à 15 et 16 à 23 sont utilisés |
+| Détails d’un match de Pro D2 | Rejeté | API-Sports ne les fournit pas ; score, mi-temps et message explicite |
+| Couleurs de maillot d’ESPN | Corrigé | Fausses pour certains clubs (UBB en bleu foncé) ; définies dans `lib/club-colors.ts` |
+| Fiche joueur en fenêtre centrée | Corrigé | Remplacée par un panneau latéral, comme sur la maquette |
+| Note « Performance » de la maquette | Corrigé | Aucune donnée ne la fournit ; indice calculé et affiché comme non officiel |
+| Entrées et sorties d’un joueur dans un ordre fixe | Corrigé | Un joueur sorti puis revenu était mal présenté ; ordre chronologique |
+| Page d’un match sans `h1` | Corrigé | Titre ajouté, masqué à l’écran et lu par les lecteurs d’écran |
+
+### 4. Vérification
+
+- [x] Testé à 320px, 768px, 1280px (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé au clavier (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé avec agrandissement à 200 % (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] `npm run build` sans erreur (projet complet, le 17/12/2026)
+- Autres :
+  - Contrôles de Claude dans Chrome : clic sur un joueur, fermeture par Échap, ✕ et fond, retour du focus, aucune erreur JavaScript.
+
+## Entrée 7 — Page « Classement »
+
+### 1. Spécification
+
+> **Non rédigée avant le prompt.** Aucune spécification n’a été écrite ou validée pour ce travail, et aucune n’est reconstituée après coup.
+> Contexte (écrit après coup) : classements du Top 14 et de la Pro D2 avec zones de qualification, d’après une capture de la maquette.
+
+### 2. Prompt
+
+Avec une capture de la maquette :
+
+> fais la page classement maintenant je veux le Top 14 et Pro 2
+
+> mets les logos des club à la place d'un cercle
+
+### 3. Analyse du résultat
+
+| Élément proposé | Décision | Justification |
+| --- | --- | --- |
+| Chiffres de la maquette | Rejeté | Différents des résultats réels ; ceux d’API-Sports sont affichés après comparaison avec les matchs |
+| Toutes les colonnes de la maquette sur mobile | Rejeté | Trop larges ; V, N et D masquées sous 640px |
+| Cercle à la couleur du club | Corrigé | Remplacé par le logo, à la demande de l’utilisateur |
+| Logos renvoyés par `/standings` | Corrigé | Adresse cassée pour La Rochelle ; logos repris de la liste des matchs |
+| Zones de qualification déduites du rang | Conservé | 1er et 2e qualifiés, 3e à 6e en barrage, avant-dernier en barrage, dernier relégué ; non montré sur la maquette |
+
+### 4. Vérification
+
+- [x] Testé à 320px, 768px, 1280px (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé au clavier (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] Testé avec agrandissement à 200 % (fait par moi, sur l’ensemble du site, sans problème constaté)
+- [x] `npm run build` sans erreur (projet complet, le 17/12/2026)
+- Autres :
+  - Chiffres comparés aux résultats des matchs pour les deux championnats.
+  - Chargement des 14 logos du Top 14 et des 16 de Pro D2.

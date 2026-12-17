@@ -2,7 +2,7 @@
 
 > Les résultats, les classements et les compositions du rugby 2023–2024, lisibles sur téléphone, tablette et ordinateur.
 
-**Application en ligne :** à compléter après le déploiement sur Vercel
+**Application en ligne :** https://rugby-hub-beryl.vercel.app
 
 ## Présentation
 
@@ -42,13 +42,13 @@ La clé n'est lue que côté serveur (`lib/apisports.ts`) et n'est jamais envoy�
 | `/` | Bannière et actualités, filtrables par rubrique |
 | `/actualite/[slug]` | Article (textes de démonstration) |
 | `/scores` | Résultats par compétition et par jour de match |
-| `/scores/[league]/[match]` | Détail d'un match : temps forts, compositions, statistiques |
+| `/scores/[league]/[match]` | Détail d'un match : temps forts, compositions, statistiques, dernières confrontations |
 | `/classement` | Classement du Top 14 et de la Pro D2 |
 | `/mon-xv` | Composition de son propre XV, enregistré dans le navigateur |
 
 - `app/` : les routes et la mise en page commune.
 - `components/` : `Navbar`, `Hero`, `NewsSection`, `MatchRow`, `DaySelect`, `StandingsTable` ;
-  - `components/match/` : en-tête, temps forts, compositions, statistiques, maillot, fiche joueur ;
+  - `components/match/` : en-tête, temps forts, compositions, statistiques, maillot, fiche joueur, dernières confrontations ;
   - `components/xv/` : terrain, choix d'un poste et d'un joueur.
 - `lib/` :
   - services : `espn.ts`, `apisports.ts`, et `matches.ts` qui choisit la source selon la compétition ;
@@ -60,9 +60,12 @@ Les réponses des API sont mises en cache une journée (`"use cache"` et `cacheL
 
 ## API
 
+L'API principale est **API-Sports (Rugby)**, avec trois endpoints. ESPN la complète pour les scores et le détail des matchs.
+
 | Endpoint | Usage | Documentation |
 | --- | --- | --- |
 | API-Sports `GET /games` | Scores de la Pro D2, numéros de journée du Top 14 | [Documentation API-Sports Rugby](https://api-sports.io/documentation/rugby/v1) |
+| API-Sports `GET /games/h2h` | Cinq dernières confrontations entre les deux clubs, sur la page d'un match de Top 14 ou de Pro D2 | [Documentation API-Sports Rugby](https://api-sports.io/documentation/rugby/v1) |
 | API-Sports `GET /standings` | Classement du Top 14 et de la Pro D2 | [Documentation API-Sports Rugby](https://api-sports.io/documentation/rugby/v1) |
 | ESPN `GET /{league}/scoreboard` | Scores et jours de match | Pas de documentation officielle |
 | ESPN `GET /{league}/summary` | Temps forts, compositions, statistiques | Pas de documentation officielle |
@@ -75,10 +78,10 @@ Le style de base est celui du téléphone. Les points de rupture sont ceux de Ta
 
 | Point de rupture | Changement de mise en page | Justification |
 | --- | --- | --- |
-| Base (< 640px) | Une colonne, menu repliable, logos au-dessus des noms d'équipe, colonnes V, N et D du classement masquées | À 320px, seuls le rang, le club, les matchs joués, la différence et les points tiennent sans défilement horizontal |
-| `sm` (≥ 640px) | Actualités sur 2 colonnes, logo à côté du nom dans les scores, classement complet | Les noms d'équipe et les 8 colonnes du classement tiennent sur une ligne |
+| Base (< 640px) | Une colonne, menu repliable, logos au-dessus des noms d'équipe, colonnes V, N et D du classement masquées, une carte par confrontation | À 320px, seuls le rang, le club, les matchs joués, la différence et les points tiennent sans défilement horizontal |
+| `sm` (≥ 640px) | Actualités sur 2 colonnes, logo à côté du nom dans les scores, classement complet, une ligne par confrontation | Les noms d'équipe et les 8 colonnes du classement tiennent sur une ligne |
 | `md` (≥ 768px) | Compositions des deux équipes côte à côte, bannière à hauteur fixe, réglages de « Mon XV » sur une ligne | Une tablette peut afficher deux listes de joueurs ; au format 3/2, la bannière prendrait tout l'écran |
-| `lg` (≥ 1024px) | Liens de navigation visibles à droite, actualités sur 4 colonnes, terrain et maillots agrandis | Les quatre liens tiennent à côté du logo et chaque carte d'actualité reste lisible |
+| `lg` (≥ 1024px) | Liens de navigation visibles à droite, actualités sur 4 colonnes, terrain et maillots agrandis, bilan à côté des confrontations | Les quatre liens tiennent à côté du logo et chaque carte d'actualité reste lisible |
 
 ## Captures d'écran
 
