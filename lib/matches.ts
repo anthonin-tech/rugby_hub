@@ -1,7 +1,10 @@
-import { addApiSportsRounds, getApiSportsDays, getApiSportsDetail, getApiSportsMatches, getApiSportsRound } from "./apisports";
+import {
+  addApiSportsRounds, getApiSportsDays, getApiSportsDetail, getApiSportsMatches, getApiSportsRound,
+  getApiSportsTeamIds, getLastMeetings,
+} from "./apisports";
 import { getMatchDays, getMatchDetail, getMatchesByDay } from "./espn";
 import { toEspnDay, type League } from "./leagues";
-import type { MatchDetail, MatchSummary } from "./types";
+import type { MatchDetail, MatchSummary, PastMatch } from "./types";
 
 // Point d'entrée unique : choisit la source (ESPN ou API-Sports) selon la compétition.
 
@@ -33,4 +36,19 @@ export async function getLeagueMatchDetail(league: League, matchId: string): Pro
   } catch {
     return detail;
   }
+}
+
+// Identifiant API-Sports de la compétition : null pour celles qu'on ne couvre pas (internationales, Champions Cup).
+const apiSportsId = (league: League) => (league.source === "apisports" ? league.id : league.roundsFrom);
+
+export const hasHeadToHead = (league: League) => apiSportsId(league) !== null;
+
+export async function getLeagueLastMeetings(league: League, match: MatchDetail): Promise<PastMatch[]> {
+  const leagueId = apiSportsId(league);
+  if (!leagueId) return [];
+  const ids = league.source === "apisports"
+    ? { home: match.home.id, away: match.away.id }
+    : await getApiSportsTeamIds(leagueId, match.date, match.home.score, match.away.score);
+  if (!ids) throw new Error("Clubs introuvables chez API-Sports");
+  return getLastMeetings(ids, match.date, { home: match.home.name, away: match.away.name });
 }

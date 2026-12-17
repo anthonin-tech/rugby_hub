@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import LastMeetings from "@/components/match/LastMeetings";
 import MatchHeader from "@/components/match/MatchHeader";
 import MatchLineups from "@/components/match/MatchLineups";
 import MatchStats from "@/components/match/MatchStats";
 import MatchTimeline from "@/components/match/MatchTimeline";
 import { LEAGUES } from "@/lib/leagues";
-import { getLeagueMatchDetail } from "@/lib/matches";
+import { getLeagueMatchDetail, hasHeadToHead } from "@/lib/matches";
 
 export const metadata: Metadata = {
   title: "Détail du match | Rugby Hub",
@@ -100,6 +101,12 @@ async function MatchContent({
             Les temps forts, les compositions et les statistiques ne sont pas disponibles pour {league.name}.
           </p>
         </div>
+      )}
+
+      {hasHeadToHead(league) && (
+        <Suspense fallback={<p className="mx-auto max-w-[1080px] px-4 pt-10 text-navy/60">Chargement de l’historique…</p>}>
+          <LastMeetings league={league} match={match} />
+        </Suspense>
       )}
 
       <div className="mx-auto max-w-[1080px] px-4 py-8">

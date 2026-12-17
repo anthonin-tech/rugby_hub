@@ -1,9 +1,9 @@
 import { cacheLife } from "next/cache";
-import type { MatchDetail, MatchSummary, StandingRow } from "./types";
+import type { MatchDetail, MatchSummary, PastMatch, StandingRow } from "./types";
 
 // API-Sports (rugby) : sert la Pro D2, absente d'ESPN. Plan gratuit : 100 requêtes par jour,
 // donc on récupère la saison entière en UNE requête et on la met en cache.
-// La clé reste côté serveur (APISPORT_KEY dans .env, jamais exposée au navigateur).
+// La clé reste côté serveur (APISPORT_KEY dans .env.local, jamais exposée au navigateur).
 const BASE = "https://v1.rugby.api-sports.io";
 const SEASON = 2023; // saison 2023-2024 chez API-Sports
 
@@ -188,4 +188,51 @@ export async function getApiSportsDetail(leagueId: string, matchId: string): Pro
     lineups: { home: empty, away: empty },
     stats: [],
   };
+}
+
+// --- Historique des confrontations (endpoint « games/h2h ») ---------------------------------
+
+// Toutes les rencontres entre deux clubs, toutes saisons confondues.
+async function getHeadToHeadGames(firstId: string, secondId: string): Promise<Game[]> {
+  "use cache";
+  cacheLife("days");
+  const games = await apiGet<ApiGame>(`/games/h2h?h2h=${firstId}-${secondId}`);
+  return games.map(toGame);
+}
+
+// Identifiants API-Sports des clubs d'un match venu d'ESPN : même jour et même score.
+// null si aucun match, ou plusieurs, correspondent.
+export async function getApiSportsTeamIds(
+  leagueId: string, date: string, home: number | null, away: number | null,
+): Promise<Game["teamIds"] | null> {
+  if (home === null || away === null) return null;
+  const day = date.slice(0, 10);
+  const found = (await getSeasonGames(leagueId)).filter(
+    ({ summary: s }) => s.date.slice(0, 10) === day && s.home.score === home && s.away.score === away,
+  );
+  return found.length === 1 ? found[0].teamIds : null;
+}
+
+// Les 5 derniers matchs joués avant la date donnée. Les noms affichés sont ceux de la page du match.
+export async function getLastMeetings(
+  ids: Game["teamIds"], date: string, names: { home: string; away: string },
+): Promise<PastMatch[]> {
+  const [first, second] = [ids.home, ids.away].sort(); // même entrée de cache dans les deux sens
+  const games = await getHeadToHeadGames(first, second);
+  const day = date.slice(0, 10);
+  const nameOf = (teamId: string) => (teamId === ids.home ? names.home : names.away);
+
+  return games
+    .flatMap(({ summary: { id, date: played, state, home, away }, teamIds }) =>
+      state === "post" && played.slice(0, 10) < day && home.score !== null && away.score !== null
+        ? [{
+            id,
+            date: played,
+            home: { name: nameOf(teamIds.home), score: home.score, winner: home.winner },
+            away: { name: nameOf(teamIds.away), score: away.score, winner: away.winner },
+          }]
+        : [],
+    )
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
 }

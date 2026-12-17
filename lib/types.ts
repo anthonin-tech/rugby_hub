@@ -73,6 +73,11 @@ export type MatchSummary = {
   away: TeamScore;
 };
 
+type PastTeam = { name: string; score: number; winner: boolean };
+
+// Match déjà joué entre les deux clubs (historique des confrontations).
+export type PastMatch = { id: string; date: string; home: PastTeam; away: PastTeam };
+
 export type StandingRow = {
   position: number;
   team: string; // nom API-Sports
