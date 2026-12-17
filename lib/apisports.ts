@@ -72,7 +72,7 @@ function toGame(g: ApiGame): Game {
 
 async function apiGet<T>(path: string): Promise<T[]> {
   const key = process.env.APISPORT_KEY;
-  if (!key) throw new Error("APISPORT_KEY manquante dans .env");
+  if (!key) throw new Error("APISPORT_KEY manquante dans .env.local (voir .env.example)");
 
   const res = await fetch(`${BASE}${path}`, {
     headers: { "x-apisports-key": key },
