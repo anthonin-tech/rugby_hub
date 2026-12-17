@@ -1,5 +1,3 @@
-// Génère lib/data/players-top14.json à partir des compositions ESPN de la saison 2023-2024.
-// La saison est terminée : on le lance une fois (node scripts/build-players.mjs), pas à chaque visite.
 import { writeFileSync } from "node:fs";
 
 const BASE = "https://site.api.espn.com/apis/site/v2/sports/rugby/270559";
@@ -41,9 +39,8 @@ async function worker() {
         const stats = Object.fromEntries((entry.stats ?? []).map((s) => [s.name, s.value]));
         const number = Number(entry.jersey);
         p.clubs[side.team.displayName] = (p.clubs[side.team.displayName] ?? 0) + 1;
-        if (number >= 1 && number <= 15) p.numbers[number] = (p.numbers[number] ?? 0) + 1; // titulaire à ce numéro
+        if (number >= 1 && number <= 15) p.numbers[number] = (p.numbers[number] ?? 0) + 1;
         p.matches++;
-        // Barème Rugby Hub (non officiel) : points + plaquages + 1 par 10 m + 5 par franchissement
         p.raw += (stats.points ?? 0) + (stats.tackles ?? 0) + (stats.metres ?? 0) / 10 + 5 * (stats.cleanBreaks ?? 0);
         players.set(playerId, p);
       }
