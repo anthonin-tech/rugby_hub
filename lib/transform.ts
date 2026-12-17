@@ -1,6 +1,7 @@
 import type {
   EventKind, Lineup, MatchDetail, MatchSummary, MatchTeam, Player, StatRow, TeamScore, TimelineEvent,
 } from "./types";
+import { clubLogo } from "./club-logos";
 
 type EspnCompetitor = {
   homeAway?: "home" | "away";
@@ -24,7 +25,7 @@ export function toMatchSummary(event: EspnEvent): MatchSummary {
 
   const toTeam = (c: EspnCompetitor): TeamScore => ({
     name: c.team.displayName,
-    logo: c.team.logo || null,
+    logo: clubLogo(c.team.displayName, c.team.logo || undefined),
     score: state === "pre" || c.score === undefined || c.score === "" ? null : Number(c.score),
     winner: c.winner === true,
   });
@@ -125,7 +126,7 @@ export function toMatchDetail(data: EspnSummary, eventId: string): MatchDetail {
   const toTeam = (c: typeof homeC): MatchTeam => ({
     id: c.team.id,
     name: c.team.displayName,
-    logo: c.team.logos?.[0]?.href ?? null,
+    logo: clubLogo(c.team.displayName, c.team.logos?.[0]?.href),
     color: c.team.color ? `#${c.team.color}` : null,
     score: state === "pre" || c.score === undefined || c.score === "" ? null : Number(c.score),
   });

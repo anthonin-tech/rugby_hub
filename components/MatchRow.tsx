@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { logoImage } from "@/lib/club-logos";
 import type { MatchSummary, TeamScore } from "@/lib/types";
 
 const LABEL = { pre: "À venir", in: "En cours", post: "Terminé" } as const;
@@ -7,7 +8,8 @@ const LABEL = { pre: "À venir", in: "En cours", post: "Terminé" } as const;
 function Logo({ team }: { team: TeamScore }) {
   if (team.logo) {
     // alt vide : le nom de l'équipe est écrit juste à côté
-    return <Image src={team.logo} alt="" width={48} height={48} className="size-10 shrink-0 object-contain sm:size-12" />;
+    const { fit, ...image } = logoImage(team.logo, 48);
+    return <Image {...image} alt="" className={`size-10 shrink-0 sm:size-12 ${fit}`} />;
   }
   // secours : pastille avec les initiales
   return (

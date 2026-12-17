@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { logoImage } from "@/lib/club-logos";
 import type { MatchDetail, MatchTeam } from "@/lib/types";
 
 const STATE_LABEL = { pre: "À venir", in: "En cours", post: "Terminé" } as const;
@@ -8,7 +9,7 @@ function HeaderTeam({ team, role }: { team: MatchTeam; role: string }) {
     <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:gap-3">
       <span className="flex size-14 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white sm:size-20">
         {team.logo ? (
-          <Image src={team.logo} alt="" width={96} height={96} className="size-full object-contain p-1" />
+          <Image src={team.logo} alt="" width={logoImage(team.logo, 96).width} height={logoImage(team.logo, 96).height} className={`size-full p-1 ${logoImage(team.logo, 96).fit}`} />
         ) : (
           <span aria-hidden="true" className="font-display text-lg font-bold text-navy/60">{team.name.slice(0, 3).toUpperCase()}</span>
         )}

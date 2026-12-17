@@ -5,8 +5,6 @@ import type { StandingRow } from "@/lib/types";
 const head = "px-2 py-5 text-[11px] font-bold tracking-[0.1em] text-navy/55 uppercase";
 const cell = "px-2 py-4 text-center tabular-nums";
 const wideOnly = "hidden sm:table-cell"; // V, N, D : masqués sur mobile
-// Image très large avec des marges vides : on la recadre, sinon le blason est minuscule.
-const PADDED_LOGOS = new Set(["Aviron Bayonnais"]);
 
 export default function StandingsTable({ rows, caption }: { rows: StandingRow[]; caption: string }) {
   return (
@@ -36,7 +34,7 @@ export default function StandingsTable({ rows, caption }: { rows: StandingRow[];
               </td>
               <th scope="row" className="px-2 py-4 text-left">
                 <span className="flex items-center gap-3 sm:gap-5">
-                  <TeamLogo team={{ name, logo: r.logo }} className={PADDED_LOGOS.has(r.team) ? "size-9 object-cover!" : "size-9"} />
+                  <TeamLogo team={{ name, logo: r.logo }} className="size-9" />
                   <span className="font-display text-base font-bold uppercase sm:text-xl">{name}</span>
                 </span>
               </th>
