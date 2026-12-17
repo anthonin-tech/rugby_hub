@@ -1,47 +1,24 @@
-"use client";
-import { useState } from "react";
 import Image from "next/image";
-import { HERO_SLIDES } from "@/lib/articles";
+import { BANNER, LICENSE_URLS } from "@/lib/articles";
 
+// Bannière d'accueil. Petit écran : format de la photo (3/2), rien n'est coupé.
+// Au-delà, hauteur fixe ; la photo est recadrée en gardant les joueurs.
 export default function Hero() {
-  const [i, setI] = useState(0);
-  const slide = HERO_SLIDES[i];
-  const n = HERO_SLIDES.length;
-  const pad = (x: number) => String(x).padStart(2, "0");
-
   return (
-    <section className="relative isolate flex min-h-[28rem] items-center overflow-hidden bg-navy text-white lg:min-h-[37rem]">
-      <Image src="/hero.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-right" />
-      {/* dégradé pour garder le texte lisible */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/80 to-transparent md:via-navy/60" />
+    <section className="relative isolate aspect-3/2 overflow-hidden bg-navy text-white md:aspect-auto md:h-[28rem] lg:h-[37rem]">
+      <Image src={BANNER.src} alt={BANNER.alt} fill preload sizes="100vw" className="-z-20 object-cover object-[center_75%]" />
+      {/* dégradé à gauche, pour garder le titre lisible */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-navy/85 via-navy/40 via-30% to-transparent to-60%" />
 
-      <div className="px-4 py-16 md:px-12 lg:pl-[8%]">
-        <p className="mb-5 flex items-center gap-3 text-[11px] font-bold tracking-[0.2em] text-pitch-light uppercase">
-          <span className="h-px w-8 bg-pitch-light" aria-hidden="true" />
-          {slide.kicker}
-        </p>
+      <h1 className="flex h-full flex-col px-4 pt-4 md:justify-center md:pt-0 font-display text-7xl leading-[0.92] font-bold uppercase sm:text-[6.75rem] md:px-12 lg:pl-[8%] lg:text-[8.25rem]">
+        <span>Rugby</span>{" "}
+        <span className="text-pitch-light">Hub</span>
+      </h1>
 
-        <h1 className="max-w-[11ch] font-display text-5xl leading-[0.92] font-bold uppercase sm:text-7xl lg:text-[5.5rem]">
-          {slide.title}
-        </h1>
-
-        <p className="mt-6 max-w-md text-base text-white/80">{slide.text}</p>
-
-        <a href="#actualite"
-          className="mt-8 inline-flex min-h-12 items-center gap-6 rounded-sm bg-try px-5 text-sm font-bold hover:bg-try-dark">
-          {slide.cta} <span aria-hidden="true">›</span>
-        </a>
-      </div>
-
-      <div className="absolute right-4 bottom-6 flex items-center gap-3 md:right-12 lg:right-[5%]">
-        <button type="button" aria-label="Slide précédente" onClick={() => setI((i - 1 + n) % n)}
-          className="flex size-11 items-center justify-center text-white/70 hover:text-white">‹</button>
-        <p aria-live="polite" className="font-display text-2xl font-bold">
-          {pad(i + 1)} <span className="font-sans text-xs font-normal text-white/60">/ {pad(n)}</span>
-        </p>
-        <button type="button" aria-label="Slide suivante" onClick={() => setI((i + 1) % n)}
-          className="flex size-11 items-center justify-center text-white/70 hover:text-white">›</button>
-      </div>
+      <p className="absolute right-0 bottom-0 bg-navy/80 px-2 py-1 text-[10px]">
+        Photo <a href={BANNER.sourceUrl} className="underline">{BANNER.author}</a>, recadrée ·{" "}
+        <a href={LICENSE_URLS[BANNER.license]} className="underline">{BANNER.license}</a>
+      </p>
     </section>
   );
 }

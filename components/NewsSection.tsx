@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ARTICLES, SOURCES, type Source } from "@/lib/articles";
 
@@ -35,11 +36,9 @@ export default function NewsSection() {
         {shown.map((a) => (
           <li key={a.id}>
             <article className="relative h-full overflow-hidden border border-navy/10 bg-white focus-within:outline-2 focus-within:outline-pitch hover:border-navy/30">
-              <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${a.gradient}`}>
-                <span aria-hidden="true"
-                  className="absolute -right-1 -bottom-4 font-display text-[7rem] leading-none font-bold text-white/15">
-                  {String(a.id).padStart(2, "0")}
-                </span>
+              <div className="relative aspect-[4/3] overflow-hidden bg-navy/10">
+                <Image src={a.image.src} alt={a.image.alt} fill className="object-cover"
+                  sizes="(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw" />
               </div>
               <div className="p-4">
                 <div className="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase">
