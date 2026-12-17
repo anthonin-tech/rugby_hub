@@ -48,6 +48,7 @@ async function MatchContent({
   if (failed) {
     return (
       <div className="mx-auto max-w-[1080px] px-4 py-10">
+        <h1 className="sr-only">Détail du match</h1>
         <p role="alert" className="text-navy/70">Impossible de charger ce match pour le moment. Réessayez plus tard.</p>
       </div>
     );

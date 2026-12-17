@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { SEASON_END, SEASON_MONTHS, SEASON_START } from "./leagues";
-import { toMatchDetail, toMatchSummary } from "./transform";
+import { toMatchDetail, toMatchSummary, type EspnEvent, type EspnSummary } from "./transform";
 import type { MatchDetail, MatchSummary } from "./types";
 
 const BASE = "https://site.api.espn.com/apis/site/v2/sports/rugby";
@@ -10,7 +10,7 @@ export async function getMatchesByDay(leagueId: string, day: string): Promise<Ma
   cacheLife("days");
   const res = await fetch(`${BASE}/${leagueId}/scoreboard?dates=${day}`);
   if (!res.ok) throw new Error(`ESPN ${res.status}`);
-  const data = (await res.json()) as { events?: any[] };
+  const data = (await res.json()) as { events?: EspnEvent[] };
   return (data.events ?? []).map(toMatchSummary);
 }
 
@@ -21,7 +21,7 @@ export async function getMatchDetail(leagueId: string, eventId: string): Promise
   const res = await fetch(`${BASE}/${leagueId}/summary?event=${eventId}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`ESPN ${res.status}`);
-  const data = await res.json();
+  const data = (await res.json()) as EspnSummary;
   if (!data?.header?.competitions?.[0]) return null;
   return toMatchDetail(data, eventId);
 }

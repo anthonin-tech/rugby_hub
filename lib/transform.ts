@@ -10,7 +10,7 @@ type EspnCompetitor = {
   team: { displayName: string; logo?: string };
 };
 
-type EspnEvent = {
+export type EspnEvent = {
   id: string;
   date: string;
   status: { type: { state: "pre" | "in" | "post"; shortDetail?: string } };
@@ -56,7 +56,7 @@ type EspnDetail = {
   participants?: { athlete: { displayName: string } }[];
 };
 
-type EspnSummary = {
+export type EspnSummary = {
   header: {
     competitions: {
       date: string;

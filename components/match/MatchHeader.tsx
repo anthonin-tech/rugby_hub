@@ -32,6 +32,7 @@ export default function MatchHeader({ match, leagueName }: { match: MatchDetail;
       <div aria-hidden="true" className="absolute -top-80 left-1/2 size-[36rem] -translate-x-1/2 rounded-full border border-white/10" />
 
       <div className="relative mx-auto max-w-[1080px] px-4 py-8 sm:py-10">
+        <h1 className="sr-only">{match.home.name} contre {match.away.name}</h1>
         <p className="text-center text-[11px] font-bold tracking-[0.2em] text-pitch-light uppercase">
           {leagueName} · {match.round ?? "Saison 2023–2024"}
         </p>
