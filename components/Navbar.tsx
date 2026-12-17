@@ -9,7 +9,6 @@ const LINKS = [
   { href: "/classement", label: "Classement" },
   { href: "/mon-xv", label: "Mon XV" },
 ];
-const SEASONS = ["2023-2024", "2022-2023", "2021-2022"];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -22,9 +21,14 @@ export default function Navbar() {
         className="flex flex-wrap items-center gap-x-4 px-4 md:px-8 lg:h-[75px] lg:flex-nowrap lg:px-[4.5%]"
       >
         <Link href="/" className="flex items-center gap-3 py-3" aria-label="Rugby Hub, accueil">
-          <span className="flex size-9 items-center justify-center rounded-full border-2 border-pitch-light">
-            <span className="block size-3 rounded-sm bg-pitch-light" aria-hidden="true" />
-          </span>
+          {/* ballon de rugby */}
+          <svg viewBox="0 0 40 40" aria-hidden="true" className="size-9 text-pitch-light">
+            <g transform="rotate(-45 20 20)">
+              <path d="M2 20C9 6 31 6 38 20C31 34 9 34 2 20Z" fill="currentColor" />
+              {/* coutures */}
+              <path d="M13 20h14M16 17v6M20 17v6M24 17v6" fill="none" stroke="#0E1B2C" strokeWidth="1.8" strokeLinecap="round" />
+            </g>
+          </svg>
           <span className="font-display text-[15px] leading-[0.9] font-bold tracking-wide uppercase">
             Rugby<br />
             <span className="text-pitch-light">Hub</span>
@@ -33,7 +37,7 @@ export default function Navbar() {
 
         <div
           id="main-menu"
-          className={`${open ? "order-last block" : "hidden"} w-full lg:order-none lg:ml-6 lg:block lg:w-auto lg:flex-1 lg:self-stretch`}
+          className={`${open ? "order-last block" : "hidden"} w-full lg:order-none lg:ml-auto lg:block lg:w-auto lg:self-stretch`}
         >
           <ul className="flex flex-col pb-2 lg:h-full lg:flex-row lg:gap-9 lg:pb-0">
             {LINKS.map((link) => {
@@ -62,27 +66,7 @@ export default function Navbar() {
           </ul>
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
-          <label className="relative block">
-            <span className="pointer-events-none absolute top-1.5 left-3 text-[9px] font-medium tracking-[0.15em] text-white/60 uppercase">
-              Saison
-            </span>
-            <select
-              defaultValue={SEASONS[0]}
-              className="h-11 w-36 cursor-pointer appearance-none rounded-md border border-white/20 bg-navy-800 pt-4 pr-8 pl-3 text-xs font-bold"
-            >
-              {SEASONS.map((s) => <option key={s}>{s}</option>)}
-            </select>
-            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[10px] text-white/70" aria-hidden="true">▾</span>
-          </label>
-
-          <button type="button" aria-label="Rechercher"
-            className="flex size-11 items-center justify-center rounded-md border border-white/20 bg-navy-800 hover:border-white/50">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-            </svg>
-          </button>
-
+        <div className="ml-auto flex items-center gap-3 lg:hidden">
           <button type="button" className="flex size-11 items-center justify-center rounded-md border border-white/20 lg:hidden"
             aria-controls="main-menu" aria-expanded={open}
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
