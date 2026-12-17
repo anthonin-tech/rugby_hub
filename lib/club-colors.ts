@@ -3,9 +3,20 @@ export type ClubColors = { main: string; trim: string };
 // La couleur fournie par ESPN est souvent fausse pour un maillot (UBB en bleu, Toulouse en noir…).
 // Ces clubs sont corrigés ici, par nom ESPN ; pour les autres on garde la couleur ESPN.
 const OVERRIDES: Record<string, { main: string; trim?: string }> = {
-  "Bordeaux Begles": { main: "#7B1E3A", trim: "#FFFFFF" }, // UBB : rouge bordeaux
   "Stade Toulousain": { main: "#C8102E", trim: "#111111" }, // rouge et noir
+  "Bordeaux Begles": { main: "#7B1E3A", trim: "#FFFFFF" }, // UBB : rouge bordeaux
+  "Stade Francais Paris": { main: "#E88DB8", trim: "#14213D" }, // rose
+  Toulon: { main: "#C92F37", trim: "#111111" },
+  "La Rochelle": { main: "#F0C229", trim: "#111111" }, // jaune et noir
+  "Racing 92": { main: "#8FCBE6", trim: "#FFFFFF" }, // ciel et blanc
+  "Castres Olympique": { main: "#0A5AA6", trim: "#FFFFFF" },
+  "Clermont Auvergne": { main: "#FFD100", trim: "#0B2A5B" }, // jaune et bleu
+  Pau: { main: "#00703C", trim: "#FFFFFF" }, // vert
   Perpignan: { main: "#C8102E", trim: "#F5B800" }, // sang et or
+  Lyon: { main: "#B1121F", trim: "#111111" },
+  Bayonne: { main: "#5BB4E5", trim: "#FFFFFF" }, // ciel et blanc
+  "Montpellier Herault": { main: "#0B2A5B", trim: "#FFFFFF" },
+  Oyonnax: { main: "#A3141B", trim: "#111111" },
   England: { main: "#FFFFFF", trim: "#C8102E" }, // maillot blanc
 };
 
