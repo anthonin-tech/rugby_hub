@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { MatchTeam } from "@/lib/types";
 
 // Logo d'équipe, ou pastille d'initiales si ESPN n'en fournit pas.
-export default function TeamLogo({ team, className = "size-12" }: { team: MatchTeam; className?: string }) {
+export default function TeamLogo({ team, className = "size-12" }: { team: Pick<MatchTeam, "name" | "logo">; className?: string }) {
   if (team.logo) {
     return <Image src={team.logo} alt="" width={96} height={96} className={`${className} shrink-0 object-contain`} />;
   }

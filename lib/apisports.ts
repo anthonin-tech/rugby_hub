@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import type { MatchDetail, MatchSummary } from "./types";
+import type { MatchDetail, MatchSummary, StandingRow } from "./types";
 
 // API-Sports (rugby) : sert la Pro D2, absente d'ESPN. Plan gratuit : 100 requêtes par jour,
 // donc on récupère la saison entière en UNE requête et on la met en cache.
@@ -21,6 +21,14 @@ type Game = {
   summary: MatchSummary;
   halfTime: { home: number; away: number } | null;
   teamIds: { home: string; away: string };
+};
+
+type ApiStanding = {
+  position: number;
+  team: { name: string };
+  games: { played: number; win: { total: number }; draw: { total: number }; lose: { total: number } };
+  goals: { for: number; against: number };
+  points: number;
 };
 
 const ROUNDS: Record<string, string> = {
@@ -62,25 +70,56 @@ function toGame(g: ApiGame): Game {
   };
 }
 
-// Tous les matchs de la saison : une seule requête, mise en cache.
-async function getSeasonGames(leagueId: string): Promise<Game[]> {
-  "use cache";
-  cacheLife("days");
+async function apiGet<T>(path: string): Promise<T[]> {
   const key = process.env.APISPORT_KEY;
   if (!key) throw new Error("APISPORT_KEY manquante dans .env");
 
-  const res = await fetch(`${BASE}/games?league=${leagueId}&season=${SEASON}`, {
+  const res = await fetch(`${BASE}${path}`, {
     headers: { "x-apisports-key": key },
   });
   if (!res.ok) throw new Error(`API-Sports ${res.status}`);
 
   // L'API répond 200 même en cas d'erreur (quota, clé…) : le détail est dans `errors`.
-  const data = (await res.json()) as { errors?: unknown; response?: ApiGame[] };
+  const data = (await res.json()) as { errors?: unknown; response?: T[] };
   const errors = data.errors;
   const hasErrors = Array.isArray(errors) ? errors.length > 0 : !!errors && Object.keys(errors).length > 0;
   if (hasErrors) throw new Error(`API-Sports : ${JSON.stringify(errors)}`);
 
-  return (data.response ?? []).map(toGame);
+  return data.response ?? [];
+}
+
+// Tous les matchs de la saison : une seule requête, mise en cache.
+async function getSeasonGames(leagueId: string): Promise<Game[]> {
+  "use cache";
+  cacheLife("days");
+  const games = await apiGet<ApiGame>(`/games?league=${leagueId}&season=${SEASON}`);
+  return games.map(toGame);
+}
+
+// Classement de la saison régulière, mis en cache.
+export async function getStandings(leagueId: string): Promise<StandingRow[]> {
+  "use cache";
+  cacheLife("days");
+  // la réponse est un tableau de groupes ; les championnats français n'en ont qu'un
+  const [rows = []] = await apiGet<ApiStanding[]>(`/standings?league=${leagueId}&season=${SEASON}`);
+  // Logos pris dans les matchs : ceux du classement sont parfois cassés (La Rochelle → 0.png).
+  const logos = new Map(
+    (await getSeasonGames(leagueId)).flatMap(({ summary: { home, away } }) => [
+      [home.name, home.logo] as const,
+      [away.name, away.logo] as const,
+    ]),
+  );
+  return rows.map((r) => ({
+    position: r.position,
+    team: r.team.name,
+    logo: logos.get(r.team.name) ?? null,
+    played: r.games.played,
+    won: r.games.win.total,
+    drawn: r.games.draw.total,
+    lost: r.games.lose.total,
+    diff: r.goals.for - r.goals.against,
+    points: r.points,
+  }));
 }
 
 // --- Journée d'un match venu d'une autre source (ex. Top 14 côté ESPN) -----------------------

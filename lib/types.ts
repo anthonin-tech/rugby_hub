@@ -72,3 +72,15 @@ export type MatchSummary = {
   home: TeamScore;
   away: TeamScore;
 };
+
+export type StandingRow = {
+  position: number;
+  team: string; // nom API-Sports
+  logo: string | null;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  diff: number; // points marqués − points encaissés
+  points: number;
+};
