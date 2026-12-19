@@ -26,7 +26,7 @@ export default async function ArticlePage({ params }: PageProps<"/actualite/[slu
       <header>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-bold tracking-[0.2em] uppercase">
           <span className="text-pitch">{article.label}</span>
-          <time className="font-medium text-navy/50">{article.date}</time>
+          <time className="font-medium text-navy/70">{article.date}</time>
         </p>
         <h1 className="mt-4 font-display text-4xl leading-[0.95] font-bold uppercase sm:text-6xl">
           {article.title}

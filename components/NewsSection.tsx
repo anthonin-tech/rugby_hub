@@ -43,7 +43,7 @@ export default function NewsSection() {
               <div className="p-4">
                 <div className="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase">
                   <span className="text-pitch">{a.label}</span>
-                  <span className="font-medium text-navy/50">{a.date}</span>
+                  <span className="font-medium text-navy/70">{a.date}</span>
                 </div>
                 <h3 className="mt-5 font-display text-xl leading-tight font-bold uppercase">
                   {/* lien étendu : toute la carte est cliquable */}
