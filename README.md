@@ -89,6 +89,26 @@ Le style de base est celui du téléphone. Les points de rupture sont ceux de Ta
 | --- | --- | --- |
 | ![Accueil sur mobile](docs/mobile.png) | ![Accueil sur tablette](docs/tablette.png) | ![Accueil sur ordinateur](docs/desktop.png) |
 
+## Performance et éco-conception
+
+Mesures faites le 19/12/2026 sur la page d'accueil de la version en ligne ([rugby-hub-beryl.vercel.app](https://rugby-hub-beryl.vercel.app)).
+
+**Lighthouse** (version 13.9.1, mobile, mode navigation)
+
+| Performance | Accessibilité | Bonnes pratiques | SEO |
+| --- | --- | --- | --- |
+| 99 | 100 | 100 | 100 |
+
+Le contenu apparaît en 1,1 s, le plus gros élément en 2,0 s, le blocage total est de 30 ms et il n'y a aucun décalage de mise en page (CLS à 0).
+
+**EcoIndex** ([ecoindex.fr](https://www.ecoindex.fr)) : note **B, 76 / 100**.
+
+| Poids de la page | Éléments du DOM | Requêtes | Gaz à effet de serre | Eau |
+| --- | --- | --- | --- | --- |
+| 0,999 Mo | 204 | 42 | 1,48 g CO₂e par visite | 2,22 cl par visite |
+
+Les images représentent 69 % du poids et les 42 requêtes viennent toutes du site lui-même. Le nombre de requêtes (cible : 40) est le seul indicateur au-dessus de la cible d'EcoIndex.
+
 ## Crédits
 
 Les photos viennent de Wikimedia Commons, sous licence CC BY-SA. L'auteur et la licence sont indiqués sur la bannière et sur chaque page article.
