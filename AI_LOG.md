@@ -2,7 +2,7 @@
 
 Journal d’usage de l’IA générative (Claude, via Claude Code dans VS Code). Chaque entrée suit l’ordre imposé : **spécification, prompt, analyse du résultat, vérification**.
 
-Dernière mise à jour : 19/12/2026.
+Dernière mise à jour : 20/12/2026.
 
 ## Vue d’ensemble
 
@@ -11,18 +11,18 @@ Dernière mise à jour : 19/12/2026.
 | [1](#entree-1) | Page « Mon XV » | 17/12/2026 | Avant le prompt (brouillon de Claude, validé) | 2 | 4 | 2 |
 | [2](#entree-2) | Bannière d’accueil et photos des actualités | 17/12/2026 | Avant le prompt (brouillon de Claude, validé) | 3 | 9 | 4 |
 | [3](#entree-3) | Historique des confrontations sur la page d’un match | 17/12/2026 | Avant le prompt (brouillon de Claude, validé) | 4 | 1 | 3 |
-| [4](#entree-4) | Page d’accueil et pages article | 15/12/2026 | **Absente** (non rédigée avant le prompt) | 3 | 2 | 1 |
-| [5](#entree-5) | Page « Scores » | 15/12/2026 | **Absente** (non rédigée avant le prompt) | 2 | 3 | 2 |
-| [6](#entree-6) | Détail d’un match et statistiques d’un joueur | 15 et 17/12/2026 | **Absente** (non rédigée avant le prompt) | 1 | 6 | 1 |
-| [7](#entree-7) | Page « Classement » | 16/12/2026 | **Absente** (non rédigée avant le prompt) | 1 | 2 | 2 |
+| [4](#entree-4) | Page d’accueil et pages article | 15/12/2026 | Rédigée après coup (brouillon de Claude) | 3 | 2 | 1 |
+| [5](#entree-5) | Page « Scores » | 15/12/2026 | Rédigée après coup (brouillon de Claude) | 2 | 3 | 2 |
+| [6](#entree-6) | Détail d’un match et statistiques d’un joueur | 15 et 17/12/2026 | Rédigée après coup (brouillon de Claude) | 1 | 6 | 1 |
+| [7](#entree-7) | Page « Classement » | 16/12/2026 | Rédigée après coup (brouillon de Claude) | 1 | 2 | 2 |
 | | **Total** | | | **16** | **27** | **15** |
 
 ## Comment lire ce journal
 
 - **Décisions** : *Conservé* = repris tel quel ; *Corrigé* = repris après modification ; *Rejeté* = écarté.
-- **Spécifications** : celles des entrées 1 à 3 ont été proposées par Claude, puis validées par moi (modifiées avant le code pour les entrées 1 et 2, sans changement pour l’entrée 3). Je ne les ai pas rédigées moi-même.
+- **Spécifications** : celles des entrées 1 à 3 ont été proposées par Claude, puis validées par moi (modifiées avant le code pour les entrées 1 et 2, sans changement pour l’entrée 3). Je ne les ai pas rédigées moi-même. Celles des entrées 4 à 7 ont été reconstituées par Claude le 20/12/2026 à partir du code déjà livré, à ma demande.
 - **Qui fait quoi** : mes prompts, mes validations et les tests manuels (320, 768 et 1280px, clavier, agrandissement à 200 %, faits sur l’ensemble du site) sont de mon fait ; la rédaction des spécifications, la génération du code, le premier remplissage des tableaux d’analyse et les contrôles automatiques (build, types, lint, navigateur sans interface) sont ceux de Claude.
-- **Ordre des entrées** : les entrées dont la spécification précède le prompt (1 à 3) sont placées en premier ; les entrées 4 à 7 suivent.
+- **Ordre des entrées** : les entrées dont la spécification précède le prompt (1 à 3) sont placées en premier ; les entrées 4 à 7, dont la spécification a été rédigée après coup, suivent.
 
 ---
 
@@ -247,9 +247,28 @@ Dernière mise à jour : 19/12/2026.
 
 *Travail du 15/12/2026*
 
-### 1. Spécification
+### 1. Spécification (rédigée après coup)
 
-- **Contexte (écrit après coup)** : page d’accueil d’après une maquette Figma Make (navigation, bannière, actualités filtrables), puis une page par article.
+*Reconstituée par Claude le 20/12/2026 à partir du code déjà livré. Elle n’a pas précédé le prompt. Les cases sont cochées d’après les vérifications de la section 4.*
+
+- **Objectif** : une page d’accueil d’après la maquette Figma Make (navigation, bannière, actualités filtrables par rubrique), puis une page par article avec le titre, l’image, le texte et un lien de retour à l’accueil.
+- **Comportement responsive** (mobile d’abord) :
+  - **Petit écran** (< 640px) : une colonne ; navigation repliable derrière un bouton ; cartes d’actualité empilées.
+  - **Moyen écran** (640px à 1023px) : actualités sur 2 colonnes ; navigation toujours repliable.
+  - **Grand écran** (≥ 1024px) : liens de navigation visibles à droite du logo ; actualités sur 4 colonnes.
+  - **Justification des seuils** : les quatre liens de navigation ne tiennent à côté du logo qu’à partir de 1024px ; à 640px, deux cartes d’au moins 300px de large tiennent côte à côte, et à 1024px quatre cartes d’environ 250px.
+- **Contraintes** (accessibilité, performance, sémantique, typage) :
+  - **Accessibilité** : bouton de menu avec `aria-expanded`, utilisable au clavier ; lien d’une carte étendu à toute la carte ; contrastes suffisants.
+  - **Performance** : polices servies par `next/font` ; pages article pré-générées.
+  - **Sémantique** : un seul `h1` par page, `nav` avec libellé, `article` pour le texte.
+  - **Typage** : un type `Article` ; aucun `any`.
+- **Critères d’acceptation** :
+  - [x] L’accueil reprend la maquette : navigation, bannière, filtres et cartes d’actualité.
+  - [x] Un clic sur une carte ouvre `/actualite/<slug>` ; un slug inconnu renvoie une page 404.
+  - [x] La page article affiche, dans cet ordre, le titre, l’image, le texte puis un lien de retour à l’accueil.
+  - [x] Navigation utilisable au clavier.
+  - [x] Aucun défilement horizontal à 320px.
+  - [x] `npm run build` sans erreur.
 
 ### 2. Prompt
 
@@ -301,9 +320,28 @@ Dernière mise à jour : 19/12/2026.
 
 *Travail du 15/12/2026*
 
-### 1. Spécification
+### 1. Spécification (rédigée après coup)
 
-- **Contexte (écrit après coup)** : scores par compétition et par jour de match, à partir des API du projet (ESPN puis API-Sports).
+*Reconstituée par Claude le 20/12/2026 à partir du code déjà livré. Elle n’a pas précédé le prompt. Les cases sont cochées d’après les vérifications de la section 4.*
+
+- **Objectif** : afficher les scores d’une compétition (Six Nations, Top 14, Champions Cup, Coupe du monde, Pro D2) pour un jour de match choisi, avec le logo de chaque club, à partir de données réelles : ESPN pour la plupart, API-Sports pour la Pro D2 et la journée du Top 14. Un changement de compétition ou de date recharge le résultat sans bouton « Afficher ».
+- **Comportement responsive** (mobile d’abord) :
+  - **Petit écran** (< 640px) : choix de la compétition et de la date empilés ; logo au-dessus du nom de chaque équipe.
+  - **Moyen écran** (640px à 1023px) : logo à côté du nom ; liste des matchs sur toute la largeur.
+  - **Grand écran** (≥ 1024px) : même présentation, contenu centré (1200px maximum).
+  - **Justification des seuils** : à 320px, un logo et un nom d’équipe tiennent dans la moitié de la largeur seulement s’ils sont empilés ; à partir de 640px ils tiennent sur une ligne.
+- **Contraintes** (accessibilité, performance, sémantique, typage) :
+  - **Accessibilité** : filtres atteignables au clavier ; l’état sélectionné ne repose pas que sur la couleur.
+  - **Performance** : appels côté serveur, mis en cache un jour (`"use cache"`, `cacheLife("days")`) car la saison 2023–2024 est terminée et le quota d’API-Sports est de 100 requêtes par jour ; la clé n’est jamais envoyée au navigateur.
+  - **Sémantique** : un `h1`, les matchs dans une liste.
+  - **Typage** : réponses d’API typées dans `lib/`, sans `any` ; le champ `errors` d’API-Sports est vérifié.
+- **Critères d’acceptation** :
+  - [x] Seuls les jours où un match a eu lieu sont proposés.
+  - [x] Changer la date ou la compétition recharge les scores sans bouton.
+  - [x] Un jour, une compétition ou une date invalide donne un message clair et non une erreur.
+  - [x] Chaque match affiche les logos, le score et un lien vers sa page.
+  - [x] Aucun défilement horizontal à 320px.
+  - [x] `npm run build` sans erreur.
 
 ### 2. Prompt
 
@@ -360,9 +398,28 @@ Dernière mise à jour : 19/12/2026.
 
 *Travail du 15 et 17/12/2026*
 
-### 1. Spécification
+### 1. Spécification (rédigée après coup)
 
-- **Contexte (écrit après coup)** : page d’un match (temps forts, compositions, statistiques d’équipe), maillots aux couleurs des clubs et fiche d’un joueur au clic.
+*Reconstituée par Claude le 20/12/2026 à partir du code déjà livré. Elle n’a pas précédé le prompt. Les cases sont cochées d’après les vérifications de la section 4.*
+
+- **Objectif** : un clic sur un match de la page « Scores » ouvre sa page, avec trois onglets (temps forts, compositions, statistiques d’équipe) ; les joueurs sont représentés par un maillot aux couleurs du club, et un clic sur un joueur ouvre ses statistiques dans un panneau latéral.
+- **Comportement responsive** (mobile d’abord) :
+  - **Petit écran** (< 768px) : onglets sous l’en-tête ; compositions des deux équipes l’une sous l’autre ; panneau du joueur sur toute la largeur.
+  - **Moyen écran** (768px à 1023px) : compositions des deux équipes côte à côte ; panneau du joueur sur le côté.
+  - **Grand écran** (≥ 1024px) : mêmes colonnes, avec plus d’espace autour.
+  - **Justification des seuils** : une liste de joueurs a besoin d’environ 340px, donc deux listes ne tiennent côte à côte qu’à partir de 768px.
+- **Contraintes** (accessibilité, performance, sémantique, typage) :
+  - **Accessibilité** : onglets en liens (`?onglet=`) ; panneau fermé par Échap, par le bouton ✕ ou par le fond, le focus revenant sur le joueur ; maillot avec un libellé (« Maillot numéro N ») ; un `h1` masqué à l’écran avec les deux clubs.
+  - **Performance** : détails d’un match lus côté serveur et mis en cache ; la page s’affiche sans attendre les sections lentes (`Suspense`).
+  - **Sémantique** : onglets sans état côté client, adresse partageable.
+  - **Typage** : types `EspnSummary` et autres dans `lib/`, sans `any`.
+- **Critères d’acceptation** :
+  - [x] Les trois onglets affichent des données réelles du match.
+  - [x] Les titulaires (1 à 15) et les remplaçants (16 à 23) sont séparés.
+  - [x] Un clic sur un joueur ouvre ses statistiques ; Échap, ✕ et le fond le ferment et le focus revient sur le joueur.
+  - [x] Un match de Pro D2 affiche le score, la mi-temps et un message expliquant l’absence de détails.
+  - [x] Aucun défilement horizontal à 320px.
+  - [x] `npm run build` sans erreur.
 
 ### 2. Prompt
 
@@ -412,9 +469,27 @@ Dernière mise à jour : 19/12/2026.
 
 *Travail du 16/12/2026*
 
-### 1. Spécification
+### 1. Spécification (rédigée après coup)
 
-- **Contexte (écrit après coup)** : classements du Top 14 et de la Pro D2 avec zones de qualification, d’après une capture de la maquette.
+*Reconstituée par Claude le 20/12/2026 à partir du code déjà livré. Elle n’a pas précédé le prompt. Les cases sont cochées d’après les vérifications de la section 4.*
+
+- **Objectif** : afficher le classement du Top 14 et celui de la Pro D2 (choix par `?championnat=top14` ou `prod2`) avec le logo de chaque club et les zones de qualification et de relégation, d’après la maquette.
+- **Comportement responsive** (mobile d’abord) :
+  - **Petit écran** (< 640px) : tableau réduit au rang, au club, aux matchs joués, à la différence et aux points ; colonnes V, N et D masquées.
+  - **Moyen écran** (640px à 1023px) : toutes les colonnes affichées.
+  - **Grand écran** (≥ 1024px) : tableau complet, contenu centré.
+  - **Justification des seuils** : à 320px, seules cinq colonnes tiennent sans défilement horizontal ; les huit colonnes tiennent à partir de 640px.
+- **Contraintes** (accessibilité, performance, sémantique, typage) :
+  - **Accessibilité** : vrai tableau (`table`, `th`) ; les zones ne reposent pas que sur la couleur (légende en texte).
+  - **Performance** : appel côté serveur à `/standings`, mis en cache un jour ; clé jamais envoyée au navigateur.
+  - **Sémantique** : un `h1`, une légende des zones.
+  - **Typage** : réponse d’API-Sports typée dans `lib/`, sans `any`.
+- **Critères d’acceptation** :
+  - [x] Les chiffres affichés correspondent aux résultats réels des matchs.
+  - [x] Les 14 logos du Top 14 et les 16 de la Pro D2 se chargent.
+  - [x] 1er et 2e qualifiés, 3e à 6e en barrage, avant-dernier en barrage de relégation, dernier relégué.
+  - [x] Aucun défilement horizontal à 320px.
+  - [x] `npm run build` sans erreur.
 
 ### 2. Prompt
 
